@@ -20,6 +20,7 @@ public:
         if (capacity_ == 0)
         {
             int *tmp = new int[1];
+            delete[] data_;
             data_ = tmp; // 出了作用域tmp指针自动销毁
             capacity_ = 1;
         }
@@ -36,7 +37,8 @@ public:
     };
     void pop_back()
     {
-        if(size_)--size_;
+        if (size_)
+            --size_;
     };
 
     size_t size() const
@@ -56,31 +58,59 @@ public:
     {
         return data_[index];
     };
+    MyVector(const MyVector &other)
+    {
+        data_ = new int[other.capacity_];
+        size_ = other.size_;
+        capacity_ = other.capacity_;
+        for (size_t i = 0; i < size_; i++)
+            data_[i] = other.data_[i];
+    }
+    MyVector &operator=(const MyVector &other)
+    {
+        if (this == &other)return *this;
+        int *tmp = new int[other.capacity_];
+        delete[] data_;
+        size_ = other.size_;
+        capacity_ = other.capacity_;
+        data_ = tmp;
+        for (size_t i = 0; i < size_; i++)
+            data_[i] = other.data_[i];
+        return *this;
+    }
 };
 
 int main()
 {
-    MyVector v;
+    MyVector a;
+    a.push_back(10);
+    a.push_back(20);
 
-    assert(v.empty());
-    assert(v.size() == 0);
-    assert(v.capacity() == 0);
+    MyVector b = a;
+    b[0] = 100;
 
-    v.push_back(10);
-    v.push_back(20);
-    v.push_back(30);
+    assert(a[0] == 10);
+    assert(b[0] == 100);
 
-    assert(v.size() == 3);
-    assert(v.capacity() == 4);
-    assert(v[0] == 10);
-    assert(v[2] == 30);
+    MyVector c;
+    c.push_back(999);
+    c = a;
 
-    v[1] = 100;
-    assert(v[1] == 100);
+    assert(c.size() == a.size());
+    assert(c.capacity() == a.capacity());
 
-    v.pop_back();
-    assert(v.size() == 2);
-    assert(v.capacity() == 4);
+    c[1] = 200;
+    assert(a[1] == 20);
+
+    a = a;
+    assert(a[0] == 10);
+
+    MyVector d;
+    c = d;
+    assert(c.empty());
+
+    a = b = c;
+    assert(a.empty() && b.empty());
 
     std::cout << "All tests passed!\n";
 }
